@@ -1,0 +1,6 @@
+# Created by the notebooks: run 1_data_cleaning.ipynb, then 2_baseline.ipynb
+data/combined.csv
+data/baseline_scores.csv
+high_priority_ensemble.npz
+.ipynb_checkpoints/
+__pycache__/
