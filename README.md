@@ -1,11 +1,12 @@
-# Restricted goods: cleaned data and baseline
+# Restricted goods: data, baseline and DistilBERT
 
-Starting point for building models together. Two notebooks, run in this order from this folder:
+Starting point for building models together. Three notebooks, run in this order from this folder:
 
 | Notebook | What it does | Output |
 |---|---|---|
 | `1_data_cleaning.ipynb` | Combines the raw sources in `data/` into one cleaned dataset with a fixed train / validation / test split. Runs in under a minute. | `data/combined.csv` (896,595 rows) |
 | `2_baseline.ipynb` | The linear baseline: is a product on the EU Common High Priority list? Runs in about 2 minutes. | `high_priority_ensemble.npz`, `data/baseline_scores.csv` |
+| `3_distilbert_finetuning.ipynb` | Fine-tunes a multi-task DistilBERT and compares it with the baseline. Needs a GPU: about 9.5 hours on a Kaggle T4 (its results are visible on GitHub without running it). | `transformer_runs/` (`final_model.pt`, `config.json`, per-row scores) |
 
 ## Getting the files
 
@@ -22,12 +23,12 @@ once (`git lfs install`) before cloning, or download the file from its page on G
 with the second command), then run `1_data_cleaning.ipynb` first and `2_baseline.ipynb` second:
 
 ```
-python -m pip install numpy pandas scipy jupyter
+python -m pip install numpy pandas scipy jupyter torch transformers scikit-learn matplotlib
 python -m jupyter notebook
 ```
 
 **On Google Colab:** upload this folder to My Drive (as `to_share_cleaning_baseline`), open a notebook in Colab, and add
-this as its first cell (in both notebooks):
+this as its first cell (in notebooks 1 and 2; notebook 3 mounts Drive itself):
 
 ```python
 from google.colab import drive
@@ -63,6 +64,19 @@ log-odds. Blend weight and threshold are chosen on `val`; `test` is scored once.
 | Validation | 0.631 | 61.4% |
 | **Test** (89,660 products, 1,103 listed) | **0.632** | 60.6% |
 | External: 632 Alibaba listings (`data/test_data.jsonl`, 15 listed) | 0.329 | 26.1% |
+
+## The fine-tuned Transformer (`3_distilbert_finetuning.ipynb`)
+
+A pretrained DistilBERT, fine-tuned with three heads: HS chapter, HS heading and listed yes/no. Seven settings are
+compared on validation, then the number of epochs and a second seed; the test set is scored once at the end. Run on
+Kaggle (GPU T4, Internet on, the `data/` files as input); the trained model (`final_model.pt`, about 270 MB) is too
+big for GitHub.
+
+| Test (1,103 listed) | PR-AUC | Caught | False alarms |
+|---|---|---|---|
+| Linear baseline | 0.632 | 669 | 435 |
+| DistilBERT (learning rate 5e-5, 3 epochs) | 0.750 | 764 | 300 |
+| DistilBERT blended with the linear baseline | **0.766** | 762 | 285 |
 
 ## Building a new model on top
 

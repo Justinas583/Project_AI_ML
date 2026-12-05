@@ -4,3 +4,4 @@ data/baseline_scores.csv
 high_priority_ensemble.npz
 .ipynb_checkpoints/
 __pycache__/
+transformer_runs/
