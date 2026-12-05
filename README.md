@@ -78,6 +78,21 @@ big for GitHub.
 | DistilBERT (learning rate 5e-5, 3 epochs) | 0.750 | 764 | 300 |
 | DistilBERT blended with the linear baseline | **0.766** | 762 | 285 |
 
+### Using the trained model
+
+* **Model:** `final_model.pt` (270 MB) on Hugging Face:
+  [evellee/distilBERT_finetuned](https://huggingface.co/evellee/distilBERT_finetuned). Download it in code with
+  `hf_hub_download("evellee/distilBERT_finetuned", "final_model.pt")` (package `huggingface_hub`).
+* **Settings:** `model/config.json`: the label lists (`chapters`, `headings`), `max_len` and the threshold
+  `threshold_alone` = 0.468, chosen on validation (the `alpha` and `threshold_blend` entries are for the blend with the
+  linear baseline).
+* **Scoring a description:** build `MultiTaskDistilBert(len(chapters), len(headings))` as in Cell 3 of
+  `3_distilbert_finetuning.ipynb`, load the weights, remove HS codes from the text with `strip_codes` (Cell 2), and take
+  `sigmoid` of the listed head. The product counts as listed if P(listed) ≥ 0.468.
+* **Other thresholds:** `model/thresholds.csv` gives, for every threshold from 0.01 to 0.99, how many of the 1,103
+  listed test products are caught and how many false alarms there are (DistilBERT alone, test set). Its 0.47 row gives
+  the same result as 0.468: 764 caught, 300 false alarms.
+
 ## Building a new model on top
 
 * Train on `split == "train"`, choose epochs and thresholds on `split == "val"`, and score `split == "test"` only once at
