@@ -1,6 +1,9 @@
 # Restricted goods: data, baseline and DistilBERT
 
-Starting point for building models together. Three notebooks, run in this order from this folder:
+The project predicts from a product description whether the product is on the EU Common High Priority list
+(`data/high_priority.csv`: 50 six-digit HS codes of goods the EU treats as a priority in preventing the circumvention of
+sanctions). The baseline, which is also the alternative specification, is a TF-IDF logistic regression; the main model
+is a fine-tuned multi-task DistilBERT. Three notebooks, run in this order from this folder:
 
 | Notebook | What it does | Output |
 |---|---|---|
@@ -27,14 +30,14 @@ python -m pip install numpy pandas scipy jupyter torch transformers scikit-learn
 python -m jupyter notebook
 ```
 
-**On Google Colab:** upload this folder to My Drive (as `to_share_cleaning_baseline`), open a notebook in Colab, and add
+**On Google Colab:** upload this folder to My Drive (as `Project_AI_ML`), open a notebook in Colab, and add
 this as its first cell (in notebooks 1 and 2; notebook 3 mounts Drive itself):
 
 ```python
 from google.colab import drive
 drive.mount("/content/drive")
 import os
-os.chdir("/content/drive/MyDrive/to_share_cleaning_baseline")
+os.chdir("/content/drive/MyDrive/Project_AI_ML")
 ```
 
 Needs Python 3.11 or newer.
@@ -88,29 +91,5 @@ big for GitHub.
   `3_distilbert_finetuning.ipynb`, load the weights, remove HS codes from the text with `strip_codes` (Cell 2), and take
   `sigmoid` of the listed head. The product counts as listed if P(listed) ≥ 0.468.
 * **Other thresholds:** `model/thresholds.csv` gives, for every threshold from 0.01 to 0.99, how many of the 1,103
-  listed test products are caught and how many false alarms there are (DistilBERT alone, test set). Its 0.47 row gives
+  listed test products are caught and how many false alarms there are (DistilBERT, test set). Its 0.47 row gives
   the same result as 0.468: 764 caught, 300 false alarms.
-
-## Building a new model on top
-
-* Train on `split == "train"`, choose epochs and thresholds on `split == "val"`, and score `split == "test"` only once at
-  the end, so every model is compared on exactly the same products.
-* Compare with the baseline row by row: `data/baseline_scores.csv` has, for every validation and test row
-  (`row_id` = row number in `combined.csv`) and the external listings, the label `y` and the baseline's probability
-  (`p_baseline`). Join your scores on `row_id` and `split`.
-* Remove HS codes from any new text with the same pattern before scoring (`HS_CODE_RE` in `2_baseline.ipynb`).
-
-## Changes compared with the original baseline notebook
-
-The TF-IDF model itself (features, NumPy trainer, AdamW, positive weight, epochs) is unchanged. Changed:
-
-1. **Split:** the shared 80/10/10 split from `1_data_cleaning.ipynb` instead of a separate random 90/10 split, with a
-   separate test set scored once (before, the results were measured on validation).
-2. **Test-set evaluation** added, with the threshold frozen from validation.
-3. **HS codes are removed from new text** in `predict_high_priority`, as they are in the training data.
-4. **Added:** the check on the Alibaba listings, and saving the scores (`data/baseline_scores.csv`).
-5. Explanations updated (for example 96 chapters, not 99).
-
-The first version was measured on the uncleaned data (1,017,818 rows), where near-duplicate descriptions could appear
-in both training and validation and some descriptions contained their own HS code: those leaks made the task look easier
-than it is.
