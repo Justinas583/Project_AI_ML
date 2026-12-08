@@ -1421,7 +1421,5 @@
     "warmup": 0.06,
     "pos_weight": 3.0
   },
-  "alpha": 0.6,
-  "threshold_alone": 0.46772685647010803,
-  "threshold_blend": 0.35778962294032984
+  "threshold_alone": 0.46772685647010803
 }
